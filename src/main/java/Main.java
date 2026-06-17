@@ -112,10 +112,20 @@ public class Main {
         StringBuilder current = new StringBuilder();
         boolean inSingleQuotes = false;
         boolean inDoubleQuotes = false;
+        boolean escaped = false;
 
         for(int i = 0;i<input.length(); i++){
             char ch = input.charAt(i);
 
+            if(escaped){
+                current.append(ch);
+                escaped = false;
+                continue;
+            }
+            if(ch == '\\' && !inSingleQuotes && !inDoubleQuotes){
+                escaped = true;
+                continue;
+            }
             if(ch == '\'' && !inDoubleQuotes){
                 inSingleQuotes = !inSingleQuotes;
             }
