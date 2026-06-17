@@ -19,7 +19,7 @@ public class Main {
                 if(command.equals("echo") || command.equals("exit") || command.equals("type")){
                     System.out.println(command + ": is a shell builtin");
                 }else{
-                    System.out.println(command + ": not found")
+                    System.out.println(command + ": not found");
                 }
             }
             else{
