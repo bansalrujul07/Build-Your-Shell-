@@ -9,12 +9,20 @@ public class Main {
         while (true) {
             System.out.print("$ ");
             String input = sc.nextLine();
+            List<String> parts = parseCommand(input);
+            if(parts.isEmpty()){
+                continue;
+            }
+            String command = parts.get(0);
             if (input.equals("exit")) {
-                System.out.println("exit");
                 break;
             }
             else if(input.startsWith("echo ")){
-                System.out.println(input.substring(5));
+                for(int i = 1;i<parts.size();i++){
+                    if(i > 1) System.out.print(" ");
+                    System.out.print(parts.get(i));
+                }
+                System.out.println();
             }
             else if(input.equals("pwd")){
                 System.out.println(currDir);
@@ -59,9 +67,6 @@ public class Main {
                 }
             }
             else{
-                 String[] parts = input.split(" ");
-                String command = parts[0];
-
                 String path = findExecutable(command);
 
                 if (path == null) {
@@ -71,8 +76,8 @@ public class Main {
 
                     commandWithArgs.add(command);
 
-                    for (int i = 1; i < parts.length; i++) {
-                        commandWithArgs.add(parts[i]);
+                    for (int i = 1; i < parts.size(); i++) {
+                        commandWithArgs.add(parts.get(i));
                     }
 
                     ProcessBuilder pb = new ProcessBuilder(commandWithArgs);
