@@ -110,4 +110,30 @@ public class Main {
 
         return null;
     }
+    private static List<String> parseCommand(String input){
+        List<String> tokens = new ArrayList<>();
+        StringBuilder current = new StringBuilder();
+        boolean inSingleQuotes = false;
+
+        for(int i = 0;i<input.length(); i++){
+            char ch = input.charAt(i);
+
+            if(ch == '\''){
+                inSingleQuotes = !inSingleQuotes;
+            }
+            else if(ch == ' ' && !inSingleQuotes){
+                if(current.length() > 0){
+                    tokens.add(current.toString());
+                    current.setLength(0);
+                }
+            }
+            else{
+                current.append(ch);
+            }
+        }
+        if(current.length() > 0){
+            tokens.add(current.toString());
+        }
+        return tokens;
+    }
 }
