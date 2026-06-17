@@ -14,10 +14,10 @@ public class Main {
                 continue;
             }
             String command = parts.get(0);
-            if (input.equals("exit")) {
+            if (command.equals("exit")) {
                 break;
             }
-            else if(input.startsWith("echo ")){
+            else if(command.equals("echo")){
                 for(int i = 1;i<parts.size();i++){
                     if(i > 1) System.out.print(" ");
                     System.out.print(parts.get(i));
@@ -44,25 +44,17 @@ public class Main {
                     System.out.println("cd: " +dir+ ": No such file or directory");
                 }
             }
-            else if(input.startsWith("type ")){
-                String command = input.substring(5);
-                if(isBuiltin(command)){
-                    System.out.println(command + " is a shell builtin");
+            else if(command.equals("type")){
+                String typeCommand = parts.get(1);
+                if(isBuiltin(typeCommand)){
+                    System.out.println(typeCommand + " is a shell builtin");
                 }else{
-                    String path = System.getenv("PATH");
-                    String dirs[] = path.split(File.pathSeparator);
-                    boolean found = false;
-
-                    for(String dir : dirs){
-                        File file = new File(dir, command);
-                        if(file.exists() && file.canExecute()){
-                            System.out.println(command + " is " + file.getAbsolutePath());
-                            found = true;
-                            break;
-                        }
-                    }
-                    if(!found){
-                        System.out.println(command + ": not found");
+                    String path = findExecutable(typeCommand);
+                
+                    if(path != null){
+                        System.out.println(typeCommand + " is "+ path);
+                    }else{
+                        System.out.println(typeCommand + ": not found");
                     }
                 }
             }
