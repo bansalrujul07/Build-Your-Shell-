@@ -5,11 +5,9 @@ public class Main {
         // TODO: Uncomment the code below to pass the first stage
         while(true){
             System.out.print("$ ");
-
             Scanner sc = new Scanner(System.in);
-
             String line = sc.nextLine();
-            System.out.print(line + ": command not found");
+            System.out.println(line + ": command not found");
         }
     }
 }
