@@ -15,6 +15,9 @@ public class Main {
             else if(input.startsWith("echo ")){
                 System.out.println(input.substring(5));
             }
+            else if(input.equals("pwd")){
+                System.out.println(System.getProperty("user.dir"));
+            }
             else if(input.startsWith("type ")){
                 String command = input.substring(5);
                 if(command.equals("echo") || command.equals("exit") || command.equals("type")){
@@ -66,7 +69,8 @@ public class Main {
     private static boolean isBuiltin(String command) {
         return command.equals("echo")
                 || command.equals("exit")
-                || command.equals("type");
+                || command.equals("type")
+                || command.equals("pwd");
     }
     private static String findExecutable(String command) {
         String path = System.getenv("PATH");
