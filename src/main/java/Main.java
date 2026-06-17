@@ -4,9 +4,10 @@ import java.util.*;
 public class Main {
     public static void main(String[] args) throws Exception {
         // TODO: Uncomment the code below to pass the first stage
+        Scanner sc = new Scanner(System.in); 
+        String currDir = System.getProperty("user.dir");
         while (true) {
             System.out.print("$ ");
-            Scanner sc = new Scanner(System.in);
             String input = sc.nextLine();
             if (input.equals("exit")) {
                 System.out.println("exit");
@@ -16,7 +17,16 @@ public class Main {
                 System.out.println(input.substring(5));
             }
             else if(input.equals("pwd")){
-                System.out.println(System.getProperty("user.dir"));
+                System.out.println(System.getProperty(currDir));
+            }
+            else if(input.startsWith("cd ")){
+                String dir = input.substring(3);
+                File file = new File(dir);
+                if(file.exists() && file.isDirectory()){
+                    currDir = file.getAbsolutePath();
+                } else{
+                    System.out.println("cd: " + dir+ ": No such file or directory");
+                }
             }
             else if(input.startsWith("type ")){
                 String command = input.substring(5);
@@ -70,7 +80,8 @@ public class Main {
         return command.equals("echo")
                 || command.equals("exit")
                 || command.equals("type")
-                || command.equals("pwd");
+                || command.equals("pwd")
+                || command.equals("cd");
     }
     private static String findExecutable(String command) {
         String path = System.getenv("PATH");
