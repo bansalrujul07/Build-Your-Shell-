@@ -48,7 +48,7 @@ public class Main {
                 } else {
                     List<String> commandWithArgs = new ArrayList<>();
 
-                    commandWithArgs.add(path);
+                    commandWithArgs.add(command);
 
                     for (int i = 1; i < parts.length; i++) {
                         commandWithArgs.add(parts[i]);
