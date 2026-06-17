@@ -111,14 +111,18 @@ public class Main {
         List<String> tokens = new ArrayList<>();
         StringBuilder current = new StringBuilder();
         boolean inSingleQuotes = false;
+        boolean inDoubleQuotes = false;
 
         for(int i = 0;i<input.length(); i++){
             char ch = input.charAt(i);
 
-            if(ch == '\''){
+            if(ch == '\'' && !inDoubleQuotes){
                 inSingleQuotes = !inSingleQuotes;
             }
-            else if(ch == ' ' && !inSingleQuotes){
+            else if(ch == '"' && !inSingleQuotes){
+                inDoubleQuotes = !inDoubleQuotes;
+            }
+            else if(ch == ' ' && !inSingleQuotes && !inDoubleQuotes){
                 if(current.length() > 0){
                     tokens.add(current.toString());
                     current.setLength(0);
