@@ -21,6 +21,9 @@ public class Main {
             }
             else if(input.startsWith("cd ")){
                 String dir = input.substring(3);
+                if(dir.equals("~")){
+                    dir = System.getenv("HOME");
+                }
                 File target;
                 if(dir.startsWith("/")){
                     target = new File(dir);
