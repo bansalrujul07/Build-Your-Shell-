@@ -17,7 +17,7 @@ public class Main {
                 System.out.println(input.substring(5));
             }
             else if(input.equals("pwd")){
-                System.out.println(System.getProperty(currDir));
+                System.out.println(currDir);
             }
             else if(input.startsWith("cd ")){
                 String dir = input.substring(3);
