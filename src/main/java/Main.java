@@ -21,11 +21,16 @@ public class Main {
             }
             else if(input.startsWith("cd ")){
                 String dir = input.substring(3);
-                File file = new File(dir);
-                if(file.exists() && file.isDirectory()){
-                    currDir = file.getAbsolutePath();
+                File target;
+                if(dir.startsWith("/")){
+                    target = new File(dir);
                 } else{
-                    System.out.println("cd: " + dir+ ": No such file or directory");
+                    target = new File(currDir, dir);
+                }
+                if(target.exists() && target.isDirectory()){
+                    currDir = target.getCanonicalPath();
+                } else{
+                    System.out.println("cd: " +dir+ ": No such file or directory");
                 }
             }
             else if(input.startsWith("type ")){
