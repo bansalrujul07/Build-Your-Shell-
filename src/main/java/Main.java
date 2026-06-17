@@ -38,8 +38,53 @@ public class Main {
                 }
             }
             else{
-                System.out.println(input + ": command not found");
+                 String[] parts = input.split(" ");
+                String command = parts[0];
+
+                String path = findExecutable(command);
+
+                if (path == null) {
+                    System.out.println(command + ": command not found");
+                } else {
+                    List<String> commandWithArgs = new ArrayList<>();
+
+                    commandWithArgs.add(path);
+
+                    for (int i = 1; i < parts.length; i++) {
+                        commandWithArgs.add(parts[i]);
+                    }
+
+                    ProcessBuilder pb = new ProcessBuilder(commandWithArgs);
+                    pb.inheritIO();
+
+                    Process process = pb.start();
+                    process.waitFor();
+                }
             }
         }
+    }
+    private static boolean isBuiltin(String command) {
+        return command.equals("echo")
+                || command.equals("exit")
+                || command.equals("type");
+    }
+    private static String findExecutable(String command) {
+        String path = System.getenv("PATH");
+
+        if (path == null) {
+            return null;
+        }
+
+        String[] dirs = path.split(File.pathSeparator);
+
+        for (String dir : dirs) {
+            File file = new File(dir, command);
+
+            if (file.exists() && file.canExecute()) {
+                return file.getAbsolutePath();
+            }
+        }
+
+        return null;
     }
 }
