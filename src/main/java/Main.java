@@ -84,7 +84,12 @@ public class Main {
                     }
 
                     ProcessBuilder pb = new ProcessBuilder(commandWithArgs);
-                    pb.inheritIO();
+                    if (outputFile != null) {
+                        pb.redirectOutput(new File(outputFile));
+                        pb.redirectError(ProcessBuilder.Redirect.INHERIT);
+                    } else {
+                        pb.inheritIO();
+                    }
 
                     Process process = pb.start();
                     process.waitFor();
