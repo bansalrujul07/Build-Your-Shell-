@@ -12,6 +12,21 @@ public class Main {
             List<String> parts = parseCommand(input);
             String outputFile = null;
             String errorFile = null;
+            String appendOutputFile = null;
+
+            int appendIndex = parts.indexOf(">>");
+
+            if (appendIndex == -1) {
+                appendIndex = parts.indexOf("1>>");
+            }
+
+            if (appendIndex != -1) {
+                appendOutputFile = parts.get(appendIndex + 1);
+                parts = new ArrayList<>(parts.subList(0, appendIndex));
+
+                if (parts.isEmpty())
+                    continue;
+            }
 
             int redirectIndex = parts.indexOf(">");
 
@@ -30,7 +45,7 @@ public class Main {
                 errorFile = parts.get(errorIndex + 1);
                 parts = new ArrayList<>(parts.subList(0, errorIndex));
             }
-            if(errorFile != null){
+            if (errorFile != null) {
                 java.nio.file.Files.writeString(java.nio.file.Path.of(errorFile), "");
             }
             if (parts.isEmpty()) {
@@ -48,7 +63,11 @@ public class Main {
                     sb.append(parts.get(i));
                 }
 
-                writeOutput(sb.toString(), outputFile);
+                if (appendOutputFile != null) {
+                    appendOutput(sb.toString(), appendOutputFile);
+                } else {
+                    writeOutput(sb.toString(), outputFile);
+                }
             } else if (command.equals("pwd")) {
                 System.out.println(currDir);
             } else if (command.equals("cd")) {
@@ -98,6 +117,12 @@ public class Main {
 
                     if (outputFile != null) {
                         pb.redirectOutput(new File(outputFile));
+                    }
+
+                    if (appendOutputFile != null) {
+                        pb.redirectOutput(
+                                ProcessBuilder.Redirect.appendTo(
+                                        new File(appendOutputFile)));
                     }
 
                     if (errorFile != null) {
@@ -203,5 +228,13 @@ public class Main {
                     java.nio.file.Path.of(outputFile),
                     text + System.lineSeparator());
         }
+    }
+
+    private static void appendOutput(String text, String file) throws Exception {
+        java.nio.file.Files.writeString(
+                java.nio.file.Path.of(file),
+                text + System.lineSeparator(),
+                java.nio.file.StandardOpenOption.CREATE,
+                java.nio.file.StandardOpenOption.APPEND);
     }
 }
