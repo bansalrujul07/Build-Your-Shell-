@@ -143,8 +143,17 @@ public class Main {
                     }
                 }
             } else if (command.equals("jobs")) {
-                int latestJobId = nextJobId - 1;
-                int previousJobId = nextJobId - 2;
+                int latestJobId = -1;
+                int previousJobId = -1;
+
+                for (Job job : jobs) {
+                    if (job.id > latestJobId) {
+                        previousJobId = latestJobId;
+                        latestJobId = job.id;
+                    } else if (job.id > previousJobId) {
+                        previousJobId = job.id;
+                    }
+                }
 
                 Iterator<Job> iterator = jobs.iterator();
 
