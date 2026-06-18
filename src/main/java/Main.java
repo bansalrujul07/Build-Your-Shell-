@@ -108,26 +108,19 @@ public class Main {
                 pb1.redirectError(ProcessBuilder.Redirect.INHERIT);
                 pb2.redirectError(ProcessBuilder.Redirect.INHERIT);
 
-                Process p1 = pb1.start();
-                Process p2 = pb2.start();
+                pb2.redirectOutput(ProcessBuilder.Redirect.INHERIT);
 
-                Thread pipeThread = new Thread(() -> {
-                    try {
-                        p1.getInputStream().transferTo(p2.getOutputStream());
-                        p2.getOutputStream().close();
-                    } catch (Exception e) {
-                    }
-                });
+                List<Process> processes = ProcessBuilder.startPipeline(Arrays.asList(pb1, pb2));
 
-                pipeThread.start();
+                Process first = processes.get(0);
+                Process last = processes.get(processes.size() - 1);
 
-                p2.getInputStream().transferTo(System.out);
-
-                p2.waitFor();
-                p1.destroy();
+                last.waitFor();
+                first.destroy();
 
                 continue;
             }
+
             if (command.equals("exit")) {
                 break;
             } else if (command.equals("echo")) {
