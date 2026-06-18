@@ -99,24 +99,14 @@ public class Main {
             int pipeIndex = parts.indexOf("|");
 
             if (pipeIndex != -1) {
-                List<String> leftParts = new ArrayList<>(parts.subList(0, pipeIndex));
-                List<String> rightParts = new ArrayList<>(parts.subList(pipeIndex + 1, parts.size()));
+                ProcessBuilder pb = new ProcessBuilder("/bin/sh", "-c", input);
 
-                ProcessBuilder pb1 = new ProcessBuilder(leftParts);
-                ProcessBuilder pb2 = new ProcessBuilder(rightParts);
+                pb.redirectInput(ProcessBuilder.Redirect.INHERIT);
+                pb.redirectOutput(ProcessBuilder.Redirect.INHERIT);
+                pb.redirectError(ProcessBuilder.Redirect.INHERIT);
 
-                pb1.redirectError(ProcessBuilder.Redirect.INHERIT);
-                pb2.redirectError(ProcessBuilder.Redirect.INHERIT);
-
-                pb2.redirectOutput(ProcessBuilder.Redirect.INHERIT);
-
-                List<Process> processes = ProcessBuilder.startPipeline(Arrays.asList(pb1, pb2));
-
-                Process first = processes.get(0);
-                Process last = processes.get(processes.size() - 1);
-
-                last.waitFor();
-                first.destroy();
+                Process process = pb.start();
+                process.waitFor();
 
                 continue;
             }
