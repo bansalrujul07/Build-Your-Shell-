@@ -13,6 +13,7 @@ public class Main {
             String outputFile = null;
             String errorFile = null;
             String appendOutputFile = null;
+            String appendErrorFile = null;
 
             int appendIndex = parts.indexOf(">>");
 
@@ -39,6 +40,16 @@ public class Main {
                 parts = new ArrayList<>(parts.subList(0, redirectIndex));
             }
 
+            int appendErrorIndex = parts.indexOf("2>>");
+
+            if (appendErrorIndex != -1) {
+                appendErrorFile = parts.get(appendErrorIndex + 1);
+                parts = new ArrayList<>(parts.subList(0, appendErrorIndex));
+
+                if (parts.isEmpty())
+                    continue;
+            }
+
             int errorIndex = parts.indexOf("2>");
 
             if (errorIndex != -1) {
@@ -48,6 +59,15 @@ public class Main {
             if (errorFile != null) {
                 java.nio.file.Files.writeString(java.nio.file.Path.of(errorFile), "");
             }
+
+            if (appendErrorFile != null) {
+                java.nio.file.Files.writeString(
+                        java.nio.file.Path.of(appendErrorFile),
+                        "",
+                        java.nio.file.StandardOpenOption.CREATE,
+                        java.nio.file.StandardOpenOption.APPEND);
+            }
+
             if (parts.isEmpty()) {
                 continue;
             }
@@ -125,6 +145,8 @@ public class Main {
 
                     if (errorFile != null) {
                         pb.redirectError(new File(errorFile));
+                    } else if (appendErrorFile != null) {
+                        pb.redirectError(ProcessBuilder.Redirect.appendTo(new File(appendErrorFile)));
                     } else {
                         pb.redirectError(ProcessBuilder.Redirect.INHERIT);
                     }
