@@ -20,7 +20,6 @@ public class Main {
         // TODO: Uncomment the code below to pass the first stage
         Scanner sc = new Scanner(System.in);
         String currDir = System.getProperty("user.dir");
-        int nextJobId = 1;
         List<Job> jobs = new ArrayList<>();
         while (true) {
             reapDoneJobs(jobs);
@@ -180,9 +179,10 @@ public class Main {
                     Process process = pb.start();
 
                     if (background) {
-                        jobs.add(new Job(nextJobId, process, originalInput, "Running"));
-                        System.out.println("[" + nextJobId + "] " + process.pid());
-                        nextJobId++;
+                        int jobId = getNextJobId(jobs);
+
+                        jobs.add(new Job(jobId, process, originalInput, "Running"));
+                        System.out.println("[" + jobId + "] " + process.pid());
                     } else {
                         process.waitFor();
                     }
@@ -296,6 +296,27 @@ public class Main {
                 System.out.printf("[%d]%s  %-24s%s%n", job.id, marker, "Done", doneCommand);
                 iterator.remove();
             }
+        }
+    }
+
+    private static int getNextJobId(List<Job> jobs) {
+        int id = 1;
+
+        while (true) {
+            boolean used = false;
+
+            for (Job job : jobs) {
+                if (job.id == id) {
+                    used = true;
+                    break;
+                }
+            }
+
+            if (!used) {
+                return id;
+            }
+
+            id++;
         }
     }
 
