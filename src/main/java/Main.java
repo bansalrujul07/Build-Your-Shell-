@@ -2,14 +2,30 @@ import java.io.File;
 import java.util.*;
 
 public class Main {
+    static class Job {
+        int id;
+        Process process;
+        String command;
+        String status;
+
+        Job(int id, Process process, String command, String status) {
+            this.id = id;
+            this.process = process;
+            this.command = command;
+            this.status = status;
+        }
+    }
+
     public static void main(String[] args) throws Exception {
         // TODO: Uncomment the code below to pass the first stage
         Scanner sc = new Scanner(System.in);
         String currDir = System.getProperty("user.dir");
         int nextJobId = 1;
+        List<Job> jobs = new ArrayList<>();
         while (true) {
             System.out.print("$ ");
             String input = sc.nextLine();
+            String originalInput = input;
             List<String> parts = parseCommand(input);
             String outputFile = null;
             String errorFile = null;
@@ -127,7 +143,11 @@ public class Main {
                     }
                 }
             } else if (command.equals("jobs")) {
-
+                for (Job job : jobs) {
+                    if (job.process.isAlive()) {
+                        System.out.printf("[%d]+  %-24s%s%n", job.id, job.status, job.command);
+                    }
+                }
             } else {
                 String path = findExecutable(command);
 
@@ -163,6 +183,7 @@ public class Main {
                     Process process = pb.start();
 
                     if (background) {
+                        jobs.add(new Job(nextJobId, process, originalInput, "Running"));
                         System.out.println("[" + nextJobId + "] " + process.pid());
                         nextJobId++;
                     } else {
