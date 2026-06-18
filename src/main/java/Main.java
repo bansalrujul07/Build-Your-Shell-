@@ -117,24 +117,16 @@ public class Main {
 
                     if (outputFile != null) {
                         pb.redirectOutput(new File(outputFile));
-                    }
-
-                    if (appendOutputFile != null) {
-                        pb.redirectOutput(
-                                ProcessBuilder.Redirect.appendTo(
-                                        new File(appendOutputFile)));
+                    } else if (appendOutputFile != null) {
+                        pb.redirectOutput(ProcessBuilder.Redirect.appendTo(new File(appendOutputFile)));
+                    } else {
+                        pb.redirectOutput(ProcessBuilder.Redirect.INHERIT);
                     }
 
                     if (errorFile != null) {
                         pb.redirectError(new File(errorFile));
-                    }
-
-                    if (outputFile == null && errorFile == null) {
-                        pb.inheritIO();
-                    } else if (outputFile != null && errorFile == null) {
+                    } else {
                         pb.redirectError(ProcessBuilder.Redirect.INHERIT);
-                    } else if (outputFile == null && errorFile != null) {
-                        pb.redirectOutput(ProcessBuilder.Redirect.INHERIT);
                     }
 
                     Process process = pb.start();
