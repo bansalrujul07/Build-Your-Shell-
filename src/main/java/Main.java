@@ -254,7 +254,16 @@ public class Main {
         while (iterator.hasNext()) {
             Job job = iterator.next();
 
-            if (!job.process.isAlive()) {
+            boolean done = false;
+
+            try {
+                job.process.exitValue();
+                done = true;
+            } catch (IllegalThreadStateException e) {
+                done = false;
+            }
+
+            if (done) {
                 String marker = " ";
 
                 if (job.id == latestJobId) {
@@ -301,7 +310,16 @@ public class Main {
                 marker = "-";
             }
 
-            if (job.process.isAlive()) {
+            boolean done = false;
+
+            try {
+                job.process.exitValue();
+                done = true;
+            } catch (IllegalThreadStateException e) {
+                done = false;
+            }
+
+            if (!done) {
                 System.out.printf("[%d]%s  %-24s%s%n", job.id, marker, "Running", job.command);
             } else {
                 String doneCommand = job.command;
