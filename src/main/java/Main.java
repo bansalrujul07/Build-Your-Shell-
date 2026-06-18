@@ -119,6 +119,8 @@ public class Main {
                         System.out.println(typeCommand + ": not found");
                     }
                 }
+            } else  if(command.equals("jobs")){
+
             } else {
                 String path = findExecutable(command);
 
@@ -163,7 +165,8 @@ public class Main {
                 || command.equals("exit")
                 || command.equals("type")
                 || command.equals("pwd")
-                || command.equals("cd");
+                || command.equals("cd")
+                || command.equals("jobs");
     }
 
     private static String findExecutable(String command) {
