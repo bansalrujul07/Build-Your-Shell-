@@ -30,6 +30,9 @@ public class Main {
                 errorFile = parts.get(errorIndex + 1);
                 parts = new ArrayList<>(parts.subList(0, errorIndex));
             }
+            if(errorFile != null){
+                java.nio.file.Files.writeString(java.nio.file.Path.of(errorFile), "");
+            }
             if (parts.isEmpty()) {
                 continue;
             }
