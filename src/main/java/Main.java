@@ -146,17 +146,31 @@ public class Main {
                 int latestJobId = nextJobId - 1;
                 int previousJobId = nextJobId - 2;
 
-                for (Job job : jobs) {
-                    if (job.process.isAlive()) {
-                        String marker = " ";
+                Iterator<Job> iterator = jobs.iterator();
 
-                        if (job.id == latestJobId) {
-                            marker = "+";
-                        } else if (job.id == previousJobId) {
-                            marker = "-";
+                while (iterator.hasNext()) {
+                    Job job = iterator.next();
+
+                    String marker = " ";
+
+                    if (job.id == latestJobId) {
+                        marker = "+";
+                    } else if (job.id == previousJobId) {
+                        marker = "-";
+                    }
+
+                    if (job.process.isAlive()) {
+                        System.out.printf("[%d]%s  %-24s%s%n", job.id, marker, "Running", job.command);
+                    } else {
+                        String doneCommand = job.command;
+
+                        if (doneCommand.endsWith(" &")) {
+                            doneCommand = doneCommand.substring(0, doneCommand.length() - 2);
                         }
 
-                        System.out.printf("[%d]%s  %-24s%s%n", job.id, marker, job.status, job.command);
+                        System.out.printf("[%d]%s  %-24s%s%n", job.id, marker, "Done", doneCommand);
+
+                        iterator.remove();
                     }
                 }
             } else {
