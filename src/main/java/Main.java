@@ -6,6 +6,7 @@ public class Main {
         // TODO: Uncomment the code below to pass the first stage
         Scanner sc = new Scanner(System.in);
         String currDir = System.getProperty("user.dir");
+        int nextJobId = 1;
         while (true) {
             System.out.print("$ ");
             String input = sc.nextLine();
@@ -71,6 +72,12 @@ public class Main {
             if (parts.isEmpty()) {
                 continue;
             }
+            boolean background = false;
+
+            if (!parts.isEmpty() && parts.get(parts.size() - 1).equals("&")) {
+                background = true;
+                parts.remove(parts.size() - 1);
+            }
             String command = parts.get(0);
             if (command.equals("exit")) {
                 break;
@@ -119,7 +126,7 @@ public class Main {
                         System.out.println(typeCommand + ": not found");
                     }
                 }
-            } else  if(command.equals("jobs")){
+            } else if (command.equals("jobs")) {
 
             } else {
                 String path = findExecutable(command);
@@ -154,7 +161,13 @@ public class Main {
                     }
 
                     Process process = pb.start();
-                    process.waitFor();
+
+                    if (background) {
+                        System.out.println("[" + nextJobId + "] " + process.pid());
+                        nextJobId++;
+                    } else {
+                        process.waitFor();
+                    }
                 }
             }
         }
