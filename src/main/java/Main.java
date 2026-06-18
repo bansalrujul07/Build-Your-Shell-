@@ -144,31 +144,7 @@ public class Main {
                     }
                 }
             } else if (command.equals("jobs")) {
-                reapDoneJobs(jobs);
-
-                int latestJobId = -1;
-                int previousJobId = -1;
-
-                for (Job job : jobs) {
-                    if (job.id > latestJobId) {
-                        previousJobId = latestJobId;
-                        latestJobId = job.id;
-                    } else if (job.id > previousJobId) {
-                        previousJobId = job.id;
-                    }
-                }
-
-                for (Job job : jobs) {
-                    String marker = " ";
-
-                    if (job.id == latestJobId) {
-                        marker = "+";
-                    } else if (job.id == previousJobId) {
-                        marker = "-";
-                    }
-
-                    System.out.printf("[%d]%s  %-24s%s%n", job.id, marker, "Running", job.command);
-                }
+                printJobsAndRemoveDone(jobs);
             } else {
                 String path = findExecutable(command);
 
@@ -279,6 +255,45 @@ public class Main {
 
                 System.out.printf("[%d]%s  %-24s%s%n", job.id, marker, "Done", doneCommand);
 
+                iterator.remove();
+            }
+        }
+    }
+
+    private static void printJobsAndRemoveDone(List<Job> jobs) {
+        int latestJobId = -1;
+        int previousJobId = -1;
+
+        for (Job job : jobs) {
+            if (job.id > latestJobId) {
+                previousJobId = latestJobId;
+                latestJobId = job.id;
+            } else if (job.id > previousJobId) {
+                previousJobId = job.id;
+            }
+        }
+
+        Iterator<Job> iterator = jobs.iterator();
+
+        while (iterator.hasNext()) {
+            Job job = iterator.next();
+
+            String marker = " ";
+            if (job.id == latestJobId) {
+                marker = "+";
+            } else if (job.id == previousJobId) {
+                marker = "-";
+            }
+
+            if (job.process.isAlive()) {
+                System.out.printf("[%d]%s  %-24s%s%n", job.id, marker, "Running", job.command);
+            } else {
+                String doneCommand = job.command;
+                if (doneCommand.endsWith(" &")) {
+                    doneCommand = doneCommand.substring(0, doneCommand.length() - 2);
+                }
+
+                System.out.printf("[%d]%s  %-24s%s%n", job.id, marker, "Done", doneCommand);
                 iterator.remove();
             }
         }
