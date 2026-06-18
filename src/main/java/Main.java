@@ -95,6 +95,39 @@ public class Main {
                 parts.remove(parts.size() - 1);
             }
             String command = parts.get(0);
+
+            int pipeIndex = parts.indexOf("|");
+
+            if (pipeIndex != -1) {
+                List<String> leftParts = new ArrayList<>(parts.subList(0, pipeIndex));
+                List<String> rightParts = new ArrayList<>(parts.subList(pipeIndex + 1, parts.size()));
+
+                ProcessBuilder pb1 = new ProcessBuilder(leftParts);
+                ProcessBuilder pb2 = new ProcessBuilder(rightParts);
+
+                pb1.redirectError(ProcessBuilder.Redirect.INHERIT);
+                pb2.redirectError(ProcessBuilder.Redirect.INHERIT);
+
+                Process p1 = pb1.start();
+                Process p2 = pb2.start();
+
+                Thread pipeThread = new Thread(() -> {
+                    try {
+                        p1.getInputStream().transferTo(p2.getOutputStream());
+                        p2.getOutputStream().close();
+                    } catch (Exception e) {
+                    }
+                });
+
+                pipeThread.start();
+
+                p2.getInputStream().transferTo(System.out);
+
+                p2.waitFor();
+                p1.destroy();
+
+                continue;
+            }
             if (command.equals("exit")) {
                 break;
             } else if (command.equals("echo")) {
