@@ -143,9 +143,20 @@ public class Main {
                     }
                 }
             } else if (command.equals("jobs")) {
+                int latestJobId = nextJobId - 1;
+                int previousJobId = nextJobId - 2;
+
                 for (Job job : jobs) {
                     if (job.process.isAlive()) {
-                        System.out.printf("[%d]+  %-24s%s%n", job.id, job.status, job.command);
+                        String marker = " ";
+
+                        if (job.id == latestJobId) {
+                            marker = "+";
+                        } else if (job.id == previousJobId) {
+                            marker = "-";
+                        }
+
+                        System.out.printf("[%d]%s  %-24s%s%n", job.id, marker, job.status, job.command);
                     }
                 }
             } else {
