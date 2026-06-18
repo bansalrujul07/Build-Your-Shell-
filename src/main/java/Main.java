@@ -11,16 +11,24 @@ public class Main {
             String input = sc.nextLine();
             List<String> parts = parseCommand(input);
             String outputFile = null;
-            int readirectIndex = parts.indexOf(">");
-            if (readirectIndex == -1) {
-                readirectIndex = parts.indexOf("1>");
-            }
-            if (readirectIndex != -1) {
-                outputFile = parts.get(readirectIndex + 1);
-                parts = new ArrayList<>(parts.subList(0, readirectIndex));
+            String errorFile = null;
 
-                if (parts.isEmpty())
-                    continue;
+            int redirectIndex = parts.indexOf(">");
+
+            if (redirectIndex == -1) {
+                redirectIndex = parts.indexOf("1>");
+            }
+
+            if (redirectIndex != -1) {
+                outputFile = parts.get(redirectIndex + 1);
+                parts = new ArrayList<>(parts.subList(0, redirectIndex));
+            }
+
+            int errorIndex = parts.indexOf("2>");
+
+            if (errorIndex != -1) {
+                errorFile = parts.get(errorIndex + 1);
+                parts = new ArrayList<>(parts.subList(0, errorIndex));
             }
             if (parts.isEmpty()) {
                 continue;
@@ -84,11 +92,21 @@ public class Main {
                     }
 
                     ProcessBuilder pb = new ProcessBuilder(commandWithArgs);
+
                     if (outputFile != null) {
                         pb.redirectOutput(new File(outputFile));
-                        pb.redirectError(ProcessBuilder.Redirect.INHERIT);
-                    } else {
+                    }
+
+                    if (errorFile != null) {
+                        pb.redirectError(new File(errorFile));
+                    }
+
+                    if (outputFile == null && errorFile == null) {
                         pb.inheritIO();
+                    } else if (outputFile != null && errorFile == null) {
+                        pb.redirectError(ProcessBuilder.Redirect.INHERIT);
+                    } else if (outputFile == null && errorFile != null) {
+                        pb.redirectOutput(ProcessBuilder.Redirect.INHERIT);
                     }
 
                     Process process = pb.start();
