@@ -23,6 +23,7 @@ public class Main {
         int nextJobId = 1;
         List<Job> jobs = new ArrayList<>();
         while (true) {
+            reapDoneJobs(jobs);
             System.out.print("$ ");
             String input = sc.nextLine();
             String originalInput = input;
@@ -143,6 +144,8 @@ public class Main {
                     }
                 }
             } else if (command.equals("jobs")) {
+                reapDoneJobs(jobs);
+
                 int latestJobId = -1;
                 int previousJobId = -1;
 
@@ -155,11 +158,7 @@ public class Main {
                     }
                 }
 
-                Iterator<Job> iterator = jobs.iterator();
-
-                while (iterator.hasNext()) {
-                    Job job = iterator.next();
-
+                for (Job job : jobs) {
                     String marker = " ";
 
                     if (job.id == latestJobId) {
@@ -168,19 +167,7 @@ public class Main {
                         marker = "-";
                     }
 
-                    if (job.process.isAlive()) {
-                        System.out.printf("[%d]%s  %-24s%s%n", job.id, marker, "Running", job.command);
-                    } else {
-                        String doneCommand = job.command;
-
-                        if (doneCommand.endsWith(" &")) {
-                            doneCommand = doneCommand.substring(0, doneCommand.length() - 2);
-                        }
-
-                        System.out.printf("[%d]%s  %-24s%s%n", job.id, marker, "Done", doneCommand);
-
-                        iterator.remove();
-                    }
+                    System.out.printf("[%d]%s  %-24s%s%n", job.id, marker, "Running", job.command);
                 }
             } else {
                 String path = findExecutable(command);
@@ -255,6 +242,46 @@ public class Main {
         }
 
         return null;
+    }
+
+    private static void reapDoneJobs(List<Job> jobs) {
+        int latestJobId = -1;
+        int previousJobId = -1;
+
+        for (Job job : jobs) {
+            if (job.id > latestJobId) {
+                previousJobId = latestJobId;
+                latestJobId = job.id;
+            } else if (job.id > previousJobId) {
+                previousJobId = job.id;
+            }
+        }
+
+        Iterator<Job> iterator = jobs.iterator();
+
+        while (iterator.hasNext()) {
+            Job job = iterator.next();
+
+            if (!job.process.isAlive()) {
+                String marker = " ";
+
+                if (job.id == latestJobId) {
+                    marker = "+";
+                } else if (job.id == previousJobId) {
+                    marker = "-";
+                }
+
+                String doneCommand = job.command;
+
+                if (doneCommand.endsWith(" &")) {
+                    doneCommand = doneCommand.substring(0, doneCommand.length() - 2);
+                }
+
+                System.out.printf("[%d]%s  %-24s%s%n", job.id, marker, "Done", doneCommand);
+
+                iterator.remove();
+            }
+        }
     }
 
     private static List<String> parseCommand(String input) {
